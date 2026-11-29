@@ -14,6 +14,7 @@ Subjects, questions, exams, and bulk import.
 | Excel import sample template | Done | `GET /admin/questions?action=template` |
 | Excel import upsert / de-dupe | Done | Match **batch label + subject + prompt** (case-insensitive); later rows win |
 | Excel import batch label | Done | Required on write; admin/CLI default `cse-import-YYYY-MM-DD`; stamps every item; other batches are not updated |
-| Question bank Excel export | Done | `GET /admin/questions?action=export` (optional `subjectId`) |
+| Question bank Excel export | Done | `GET /admin/questions?action=export` (optional `subjectId` / `batchLabel`) |
+| Question bank CLI export | Done | `QuestionExportJob` + `QuestionExportService`; same Excel shape as admin export |
 | Reorder questions on a practice exam | Done | Up/Down on `/admin/exams`; stored as `exam_questions.sort_order` |
 | Batch delete questions | Done | Checkboxes + select-all on `/admin/questions`; `POST action=deleteBatch` |
