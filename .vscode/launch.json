@@ -10,6 +10,14 @@
     },
     {
       "type": "java",
+      "name": "QuestionExportJob",
+      "request": "launch",
+      "mainClass": "com.examprep.job.QuestionExportJob",
+      "projectName": "exam-prep-app",
+      "args": "${workspaceFolder}/exports/questions.xlsx"
+    },
+    {
+      "type": "java",
       "name": "Attach to remote JVM (5005)",
       "request": "attach",
       "hostName": "localhost",
