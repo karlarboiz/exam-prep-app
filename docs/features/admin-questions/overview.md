@@ -22,6 +22,8 @@ Questions are later attached to exams (many-to-many via exam–question links).
 
 Batch delete uses the same cascade as a single delete (`exam_questions`, attempt answers/links, weekly regimen links). Subject and batch filters are preserved on redirect. A success banner shows the number removed (`?deleted=N`). Selecting none returns a validation error.
 
+Client behavior for filters, delete confirm, image preview, and batch-delete UI is in `js/admin-questions.js` so it runs under CSP `script-src 'self'`.
+
 Bulk Excel import/export: see [question-import](../question-import/overview.md). CLI dump of the bank (including correct answers) is `QuestionExportJob` via `QuestionExportService`. When import creates a missing subject, both Professional and Sub-Professional flags default to true so the subject is not hidden from dashboards. Re-import matches on **batch label + subject + prompt** (case-insensitive) and updates only items in that batch.
 
 ## Access
