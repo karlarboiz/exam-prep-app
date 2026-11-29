@@ -77,6 +77,7 @@ Group related actions with `.actions`. Table row deletes: `.inline-form`.
 ## Forms
 
 - Field wrapper: `.form-group` (label above, full-width control).
+- File uploads: `.form-group` file input with outline-style choose-file button (see [forms](ui-rules/forms.md)).
 - Auth screens: wrap in `.auth-card` (max-width 420px, centered).
 - Errors: `.alert.alert-error` · Soft warnings: `.alert.alert-warning`.
 - Helpers: `.hint` · Login/register switch: `.auth-link`.
