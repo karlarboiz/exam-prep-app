@@ -6,6 +6,8 @@
 
 Question bank management: prompt, A–D options, correct answer, difficulty, optional explanation, subject and batch filters.
 
+Subject and batch selects auto-submit the GET filter form via `js/admin-questions.js` (CSP `script-src 'self'` — no inline `onchange`). The same script handles delete confirm and the batch-delete toolbar.
+
 The bank table has a checkbox column (header select-all) and a **Delete selected** toolbar (`.col-check`, `.bank-toolbar`). Individual row delete remains. Empty filter results use `.empty-state`. After a batch delete, a success alert reports the count.
 
 Excel:

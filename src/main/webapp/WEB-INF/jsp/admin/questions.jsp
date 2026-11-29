@@ -29,10 +29,10 @@
 </c:if>
 
 <div class="filter-bar">
-    <form method="get" action="${ctx}/admin/questions">
+    <form id="questionFilterForm" method="get" action="${ctx}/admin/questions">
         <div class="filter-field">
             <label for="filterSubjectId"><fmt:message key="questions.filterSubject"/></label>
-            <select id="filterSubjectId" name="subjectId" onchange="this.form.submit()">
+            <select id="filterSubjectId" name="subjectId">
             <option value=""><fmt:message key="questions.allSubjects"/></option>
             <c:forEach var="s" items="${subjects}">
                 <option value="${s.id}" ${filterSubjectId == s.id ? 'selected' : ''}><c:out value="${s.name}"/></option>
@@ -41,7 +41,7 @@
         </div>
         <div class="filter-field">
             <label for="filterBatchLabel"><fmt:message key="questions.filterBatch"/></label>
-            <select id="filterBatchLabel" name="batchLabel" onchange="this.form.submit()">
+            <select id="filterBatchLabel" name="batchLabel">
             <option value=""><fmt:message key="questions.allBatches"/></option>
             <option value="__unlabeled__" ${filterBatchLabel == '__unlabeled__' ? 'selected' : ''}><fmt:message key="questions.unlabeled"/></option>
             <c:forEach var="label" items="${batchLabels}">
@@ -164,7 +164,8 @@
                 <input type="text" id="imageUrl" name="imageUrl" value="<c:out value='${editQuestion.imageUrl}'/>"
                        maxlength="500" placeholder="https://… or /media/diagram.png" autocomplete="off">
                 <p class="field-hint"><fmt:message key="questions.imageHint"/></p>
-                <figure id="imagePreview" class="question-figure admin-image-preview${empty editQuestion.imageUrl ? ' is-hidden' : ''}" data-question-image>
+                <figure id="imagePreview" class="question-figure admin-image-preview${empty editQuestion.imageUrl ? ' is-hidden' : ''}"
+                        data-question-image data-ctx="<c:out value='${ctx}'/>">
                     <button type="button" class="question-image-trigger" aria-label="<fmt:message key="questions.enlargePreview"/>">
                         <img class="question-image" id="imagePreviewImg"
                              <c:if test="${not empty editQuestion.imageUrl}">
@@ -248,8 +249,7 @@
                 <td class="actions">
                     <a href="${ctx}/admin/questions?edit=${ep:enc(q.id)}" class="btn btn-sm"><fmt:message key="action.edit"/></a>
                     <form method="post" action="${ctx}/admin/questions" class="inline-form"
-                          data-confirm="${confirmDeleteQuestion}"
-                          onsubmit="return confirm(this.dataset.confirm);">
+                          data-confirm="${confirmDeleteQuestion}">
                         <ep:csrf/>
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="id" value="${q.id}">
@@ -269,80 +269,6 @@
     </c:if>
 </div>
 
-<script src="${ctx}/js/question-image.js"></script>
-<script>
-(function () {
-    var input = document.getElementById('imageUrl');
-    var preview = document.getElementById('imagePreview');
-    var img = document.getElementById('imagePreviewImg');
-    if (!input || !preview || !img) return;
-
-    function resolveSrc(value) {
-        var url = (value || '').trim();
-        if (!url) return '';
-        if (url.charAt(0) === '/') return '${ctx}' + url;
-        return url;
-    }
-
-    function refreshPreview() {
-        var src = resolveSrc(input.value);
-        preview.classList.remove('is-broken', 'is-loaded');
-        if (!src) {
-            preview.classList.add('is-hidden');
-            img.removeAttribute('src');
-            return;
-        }
-        preview.classList.remove('is-hidden');
-        img.src = src;
-        if (window.ExamQuestionImages) {
-            delete preview.dataset.imageBound;
-            ExamQuestionImages.init(preview.parentNode);
-        }
-    }
-
-    input.addEventListener('input', refreshPreview);
-    refreshPreview();
-})();
-
-(function () {
-    var form = document.getElementById('batchDeleteForm');
-    var selectAll = document.getElementById('selectAllQuestions');
-    if (!form || !selectAll) return;
-
-    function questionChecks() {
-        return Array.prototype.slice.call(document.querySelectorAll('input.question-check'));
-    }
-
-    function syncSelectAll() {
-        var boxes = questionChecks();
-        var checked = boxes.filter(function (box) { return box.checked; }).length;
-        selectAll.checked = boxes.length > 0 && checked === boxes.length;
-        selectAll.indeterminate = checked > 0 && checked < boxes.length;
-    }
-
-    selectAll.addEventListener('change', function () {
-        questionChecks().forEach(function (box) {
-            box.checked = selectAll.checked;
-        });
-        selectAll.indeterminate = false;
-    });
-
-    questionChecks().forEach(function (box) {
-        box.addEventListener('change', syncSelectAll);
-    });
-
-    form.addEventListener('submit', function (event) {
-        var count = questionChecks().filter(function (box) { return box.checked; }).length;
-        if (count === 0) {
-            event.preventDefault();
-            alert(form.getAttribute('data-select-none'));
-            return;
-        }
-        var confirmTpl = form.getAttribute('data-confirm-tpl') || '';
-        if (!confirm(confirmTpl.replace('{0}', String(count)))) {
-            event.preventDefault();
-        }
-    });
-})();
-</script>
+<script src="${ctx}/js/question-image.js" defer></script>
+<script src="${ctx}/js/admin-questions.js" defer></script>
 <%@ include file="/WEB-INF/jsp/layout/footer.jsp" %>
