@@ -72,9 +72,9 @@
 <div id="diagnosticIntro" class="intro-modal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
     <div class="intro-modal-backdrop"></div>
     <div class="intro-modal-panel">
-        <c:if test="${retake}">
+        <c:if test="${not empty requiredNoticeMessageKey}">
             <p class="alert alert-warning intro-retake-note">
-                <fmt:message key="diagnostic.retake"/>
+                <fmt:message key="${requiredNoticeMessageKey}"/>
             </p>
         </c:if>
         <h2 id="introTitle"><fmt:message key="diagnostic.introTitle"/></h2>
