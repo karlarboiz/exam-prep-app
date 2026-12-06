@@ -24,4 +24,20 @@ class SubjectDaoTest extends DatabaseTestSupport {
         assertTrue(professional.stream().anyMatch(s -> "General Knowledge".equals(s.getName())));
         assertTrue(subProfessional.stream().anyMatch(s -> "General Knowledge".equals(s.getName())));
     }
+
+    @Test
+    void findByExamLevelUsesCseSubtestOrder() throws Exception {
+        List<Subject> professional = subjectDao.findByExamLevel(ExamLevel.PROFESSIONAL);
+        List<String> names = professional.stream().map(Subject::getName).toList();
+
+        int verbal = names.indexOf("Verbal Ability");
+        int numerical = names.indexOf("Numerical Ability");
+        int analytical = names.indexOf("Analytical Ability");
+        int generalInfo = names.indexOf("General Information");
+
+        assertTrue(verbal >= 0 && numerical > verbal, "Verbal before Numerical");
+        assertTrue(analytical > numerical, "Numerical before Analytical");
+        assertTrue(generalInfo > analytical, "Analytical before General Information");
+        assertFalse(names.contains("Clerical Ability"), "Clerical is Subprofessional-only");
+    }
 }

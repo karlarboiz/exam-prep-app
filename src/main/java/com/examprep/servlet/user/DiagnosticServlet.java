@@ -7,6 +7,7 @@ import com.examprep.model.User;
 import com.examprep.service.BehaviorTrackingService;
 import com.examprep.service.DiagnosticService;
 import com.examprep.util.IdCipher;
+import com.examprep.util.CseSubjectOrder;
 import com.examprep.util.OptionShuffle;
 import com.examprep.util.WebUtil;
 import jakarta.servlet.ServletException;
@@ -162,6 +163,7 @@ public class DiagnosticServlet extends HttpServlet {
 
         req.setAttribute("attempt", attempt);
         req.setAttribute("questions", questions);
+        req.setAttribute("examSections", CseSubjectOrder.distinctSubjectNames(questions));
         req.setAttribute("answers", answers);
         req.setAttribute("secondsPerQuestion", secondsPerQuestion);
         req.setAttribute("showIntro", showIntro);

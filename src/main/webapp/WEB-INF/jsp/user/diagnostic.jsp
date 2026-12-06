@@ -12,8 +12,14 @@
 <div id="examShell" class="exam-shell${showIntro ? ' is-intro-pending' : ''}">
     <div class="exam-header">
         <h1><c:out value="${attempt.examTitle}"/></h1>
-        <p class="exam-meta"><fmt:message key="diagnostic.meta"><fmt:param value="${questions.size()}"/></fmt:message></p>
+        <p class="exam-meta">
+            <fmt:message key="diagnostic.meta"><fmt:param value="${questions.size()}"/></fmt:message>
+            <c:if test="${not empty examSections && examSections.size() > 1}">
+                &middot; <fmt:message key="exam.sections"><fmt:param value="${examSections.size()}"/></fmt:message>
+            </c:if>
+        </p>
         <p class="hint exam-integrity-note"><fmt:message key="exam.integrityNote"/></p>
+        <p class="exam-section" id="exam-section"><c:out value="${empty questions[0].subjectName ? '' : questions[0].subjectName}"/></p>
         <p class="exam-progress" id="exam-progress"><fmt:message key="exam.questionOf"><fmt:param value="1"/><fmt:param value="${questions.size()}"/></fmt:message></p>
         <div class="timer-bar">
             <div class="timer-slot">
@@ -37,8 +43,10 @@
             <div class="question-card${status.index == 0 ? '' : ' is-hidden'}${empty q.imageUrl ? '' : ' has-image'}"
                  data-index="${status.index}"
                  data-question-id="${q.id}"
+                 data-subject-name="<c:out value='${q.subjectName}'/>"
                  data-has-image="${not empty q.imageUrl}">
-                <h3><fmt:message key="exam.question"><fmt:param value="${status.index + 1}"/></fmt:message> <c:if test="${not empty q.subjectName}"><span class="exam-meta">(<c:out value="${q.subjectName}"/>)</span></c:if></h3>
+                <p class="exam-section-label"><c:out value="${q.subjectName}"/></p>
+                <h3><fmt:message key="exam.question"><fmt:param value="${status.index + 1}"/></fmt:message></h3>
                 <p class="question-prompt"><c:out value="${q.prompt}"/></p>
                 <c:set var="imageUrl" value="${q.imageUrl}"/>
                 <fmt:message key="exam.imageAlt" var="imageAlt"><fmt:param value="${status.index + 1}"/></fmt:message>
@@ -100,6 +108,7 @@
     const timerEl = document.getElementById('timer');
     const questionTimerEl = document.getElementById('question-timer');
     const progressEl = document.getElementById('exam-progress');
+    const sectionEl = document.getElementById('exam-section');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
     const submitBtn = document.getElementById('submitBtn');
@@ -136,6 +145,11 @@
         progressEl.textContent = (examForm.dataset.questionOf || 'Question {0} of {1}')
             .replace('{0}', String(currentIndex + 1))
             .replace('{1}', String(questionCount));
+        if (sectionEl) {
+            const subjectName = cards[currentIndex].dataset.subjectName || '';
+            sectionEl.textContent = subjectName;
+            sectionEl.classList.toggle('is-hidden', !subjectName);
+        }
         prevBtn.disabled = currentIndex === 0;
         const isLast = currentIndex === questionCount - 1;
         nextBtn.classList.toggle('is-hidden', isLast);

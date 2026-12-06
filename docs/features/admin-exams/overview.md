@@ -27,7 +27,7 @@ Subject on a diagnostic exam is an anchor FK only; sampling uses **all** subject
 
 ## Edit mode
 
-`GET /admin/exams?edit={id}` loads `editExam` and `selectedQuestionIds` for the form. Selected questions are listed first in `exam_questions.sort_order`; Up/Down on the form rewrites that order on save.
+`GET /admin/exams?edit={id}` loads `editExam` and `selectedQuestionIds` for the form. Selected questions are listed first; on save, practice `exam_questions.sort_order` is rewritten into **CSE subject blocks** (then the relative order within each subject from the form). Up/Down still matter within a section; cross-section order follows `CseSubjectOrder`.
 
 ## Access
 
