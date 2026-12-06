@@ -4,6 +4,7 @@
 
 - Wrap fields in `.form-group` (label above, full-width control).
 - Inputs / selects / textareas: border `--color-border`, radius `--radius` (8px), padding `0.6rem 0.75rem`.
+- File inputs (`input[type="file"]`): same border/radius as other controls; styled `::file-selector-button` (outline-style) instead of the native browser button.
 - Auth screens: wrap form in `.auth-card` (max-width 420px, centered).
 
 ## Feedback
