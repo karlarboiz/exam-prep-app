@@ -20,4 +20,4 @@
 
 See [flow](flow.md). Tracker: [weekly-regimen](../../feature-tracker/weekly-regimen.md).
 
-**Related (Pending):** a shared in-app list that also covers diagnostic (and keeps weekly/checkpoint follow-ups) is specified under [required exam notifications](../required-exam-notifications/overview.md). Existing due/missed email kinds stay the source of truth for week-scoped mail.
+**Related:** a shared in-app list that also covers diagnostic (and keeps weekly/checkpoint follow-ups) is under [required exam notifications](../required-exam-notifications/overview.md). Existing due/missed email kinds stay the source of truth for week-scoped mail.

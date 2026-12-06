@@ -7,9 +7,9 @@ Depends on diagnostic gate, weekly regimen, `email_outbox` / `MailService`, and 
 | Feature | Status | Notes |
 |---------|--------|-------|
 | Feature spec (overview + flow + model notes) | Done | Docs under `docs/features/required-exam-notifications/` |
-| In-app stacked required-exam notices (dashboard + diagnostic copy) | Pending | Reuse `.alert-warning` / `.hint`; CTA to `/user/diagnostic`, `/user/weekly`, or `/user/checkpoint` |
-| Diagnostic due (and optional abandoned) email | Pending | New user-scoped dedupe; delay via `required.diagnostic.followup.after.days` |
-| Unify notice detection behind one service / DTO | Pending | Proposed `RequiredExamNoticeService` + `RequiredExamNotice` |
-| Extend FollowUpMailJob sweep for diagnostic kinds | Pending | Keep existing weekly / checkpoint kinds |
-| i18n keys (EN + TL) for required-notice copy | Pending | Mirror `dashboard.followUp*` style |
-| Tests for notice list + diagnostic mail dedupe | Pending | Alongside `WeeklyRegimenServiceTest` / mail tests |
+| In-app stacked required-exam notices (dashboard + diagnostic copy) | Done | `requiredNotices` on dashboard + diagnostic required copy; `.alert-warning` CTAs |
+| Diagnostic due (and optional abandoned) email | Done | `user_follow_ups` + `MailService.sendDiagnosticFollowUp`; delay via `required.diagnostic.followup.after.days` |
+| Unify notice detection behind one service / DTO | Done | `RequiredExamNoticeService` + `RequiredExamNotice` / kind / severity |
+| Extend FollowUpMailJob sweep for diagnostic kinds | Done | Incomplete diagnostic USERs swept; weekly path unchanged |
+| i18n keys (EN + TL) for required-notice copy | Done | `requiredNotice.*` + `dashboard.followUpDiagnostic*` |
+| Tests for notice list + diagnostic mail dedupe | Done | `RequiredExamNoticeServiceTest`, `UserFollowUpDaoTest`, `DiagnosticFollowUpMailTest` |

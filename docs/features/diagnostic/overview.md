@@ -20,4 +20,4 @@ Admins create/activate a diagnostic exam (`is_diagnostic = true`) with `question
 
 See [flow](flow.md) and [rubric](rubric.md).
 
-**Related (Pending):** away-from-app / stacked notices for an incomplete diagnostic are specified under [required exam notifications](../required-exam-notifications/overview.md) — the hard gate itself stays as documented here.
+**Related:** away-from-app / stacked notices for an incomplete diagnostic are under [required exam notifications](../required-exam-notifications/overview.md) — the hard gate itself stays as documented here.

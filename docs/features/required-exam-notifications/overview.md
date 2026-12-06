@@ -2,7 +2,7 @@
 
 **Purpose:** Tell the student clearly when a **required** exam is still outstanding — placement diagnostic, this week’s official weekly exam, or a mid-week checkpoint — so they know what they must answer next and can jump straight into it.
 
-**Status:** Spec only (Pending). Tracker: [required-exam-notifications](../../feature-tracker/required-exam-notifications.md).
+**Status:** Done. Tracker: [required-exam-notifications](../../feature-tracker/required-exam-notifications.md).
 
 **Builds on:** [diagnostic](../diagnostic/overview.md) hard gate, [weekly regimen follow-ups](../weekly-regimen/overview.md) (`regimen_follow_ups` + `FollowUpMailJob` + dashboard hints).
 

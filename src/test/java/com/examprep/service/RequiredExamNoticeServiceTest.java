@@ -77,7 +77,9 @@ class RequiredExamNoticeServiceTest extends DatabaseTestSupport {
     void completedDiagnosticWithOpenWeeklyListsWeeklyDue() throws Exception {
         LocalDateTime start = LocalDateTime.of(2026, 5, 1, 8, 0);
         User user = readyUser(start, 28);
-        weeklyService.setClock(clockAt(start));
+        Clock fixed = clockAt(start);
+        weeklyService.setClock(fixed);
+        noticeService.setClock(fixed);
         WeeklyRegimen week = weeklyService.ensureCurrentWeek(user.getId());
         assertEquals(WeeklyRegimenStatus.OPEN, week.getStatus());
         assertFalse(week.hasOfficialScore());
@@ -99,7 +101,9 @@ class RequiredExamNoticeServiceTest extends DatabaseTestSupport {
     void completedDiagnosticWithMissedWeeklyListsWeeklyMissed() throws Exception {
         LocalDateTime start = LocalDateTime.of(2026, 5, 8, 8, 0);
         User user = readyUser(start, 28);
-        weeklyService.setClock(clockAt(start));
+        Clock fixed = clockAt(start);
+        weeklyService.setClock(fixed);
+        noticeService.setClock(fixed);
         WeeklyRegimen week = weeklyService.ensureCurrentWeek(user.getId());
         regimenDao.markMissed(week.getId());
         assertEquals(WeeklyRegimenStatus.MISSED, regimenDao.findById(week.getId()).orElseThrow().getStatus());
@@ -109,11 +113,12 @@ class RequiredExamNoticeServiceTest extends DatabaseTestSupport {
         assertTrue(notices.stream().noneMatch(n -> n.getKind() == RequiredExamKind.DIAGNOSTIC));
         RequiredExamNotice weekly = notices.stream()
                 .filter(n -> n.getKind() == RequiredExamKind.WEEKLY_EXAM
-                        && n.getSeverity() == RequiredExamSeverity.MISSED)
+                        && n.getSeverity() == RequiredExamSeverity.MISSED
+                        && week.getId().equals(n.getRegimenId()))
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("expected WEEKLY_EXAM MISSED: " + notices));
+                .orElseThrow(() -> new AssertionError("expected WEEKLY_EXAM MISSED for week "
+                        + week.getId() + ": " + notices));
         assertEquals("/user/weekly", weekly.getCtaPath());
-        assertEquals(week.getId(), weekly.getRegimenId());
     }
 
     @Test

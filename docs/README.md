@@ -28,7 +28,7 @@ Then drill into the folders below as needed.
 - [question-import/](features/question-import/overview.md) — Excel bulk import into question bank
 - Take exam, results & history
 - [weekly-regimen/](features/weekly-regimen/overview.md) — weekly official exam, study plan, review, checkpoint
-- [required-exam-notifications/](features/required-exam-notifications/overview.md) — in-app + email when a required exam is still outstanding (spec; Pending)
+- [required-exam-notifications/](features/required-exam-notifications/overview.md) — in-app + email when a required exam is still outstanding
 - [examinee-tracking/](features/examinee-tracking/overview.md) — tab-leave integrity signals
 - [n8n/](features/n8n/overview.md) — admin send-only webhooks to n8n (question batches, Drive file picker, file analyze)
 - [testing/](features/testing/overview.md) — automated JUnit tests
