@@ -6,7 +6,16 @@
 
 ## Intro
 
-On a fresh attempt, an `.intro-modal` covers the page for up to **10 seconds** (or until **Start now**): what the diagnostic is, timing rules, that unfinished/expired attempts require a retake, and that leaving the page after start is recorded. A `?retake=1` visit shows an amber warning that the previous attempt did not count. After begin, the exam shell is interactive, dual timers start, and leave tracking is enabled. Intro-period tab changes are not logged.
+On a fresh attempt, an `.intro-modal` covers the page for up to **10 seconds** (or until **Start now**): what the diagnostic is, timing rules, that unfinished/expired attempts require a retake, and that leaving the page after start is recorded. After begin, the exam shell is interactive, dual timers start, and leave tracking is enabled. Intro-period tab changes are not logged.
+
+The intro always surfaces required-exam copy via `.alert.alert-warning`:
+
+| State | Request | Message key |
+|-------|---------|-------------|
+| Incomplete (first sitting) | no `retake` | `requiredNotice.diagnostic.incomplete` |
+| Retake after expire / abandon | `?retake=1` | `requiredNotice.diagnostic.retake` |
+
+`DiagnosticServlet` sets `requiredNoticeMessageKey` accordingly. The hard gate (`DiagnosticFilter`) is unchanged — incomplete diagnostics still cannot reach `/user/dashboard`.
 
 ## Exam UI
 
