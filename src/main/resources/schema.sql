@@ -275,11 +275,19 @@ CREATE INDEX IF NOT EXISTS idx_email_outbox_user ON email_outbox(user_id);
 
 -- Seed admin user is created programmatically on startup if missing (admin / admin123)
 
--- Seed sample subjects (visible to both exam tracks)
+-- Seed CSE subtest subjects (order for exams is enforced in CseSubjectOrder, not by id)
 MERGE INTO subjects (id, name, description, is_professional, is_sub_professional) KEY(id) VALUES
-(1, 'General Knowledge', 'Basic general knowledge questions for practice', TRUE, TRUE);
+(1, 'General Knowledge', 'Demo / legacy practice bank (not an official CSC subtest)', TRUE, TRUE);
 MERGE INTO subjects (id, name, description, is_professional, is_sub_professional) KEY(id) VALUES
-(2, 'Numerical Ability', 'Arithmetic and number problems', TRUE, TRUE);
+(2, 'Numerical Ability', 'Arithmetic, sequences, and word problems', TRUE, TRUE);
+MERGE INTO subjects (id, name, description, is_professional, is_sub_professional) KEY(id) VALUES
+(3, 'Verbal Ability', 'Vocabulary, grammar, and reading comprehension (English / Filipino)', TRUE, TRUE);
+MERGE INTO subjects (id, name, description, is_professional, is_sub_professional) KEY(id) VALUES
+(4, 'General Information', '1987 Constitution, RA 6713, peace and human rights, environment', TRUE, TRUE);
+MERGE INTO subjects (id, name, description, is_professional, is_sub_professional) KEY(id) VALUES
+(5, 'Analytical Ability', 'Analogies, logic, assumptions, data interpretation', TRUE, FALSE);
+MERGE INTO subjects (id, name, description, is_professional, is_sub_professional) KEY(id) VALUES
+(6, 'Clerical Ability', 'Filing and spelling for Subprofessional', FALSE, TRUE);
 
 -- Seed sample questions (enough bank for weekly sampling)
 MERGE INTO questions (id, subject_id, prompt, option_a, option_b, option_c, option_d, correct_option, difficulty, explanation) KEY(id) VALUES
@@ -304,11 +312,17 @@ MERGE INTO questions (id, subject_id, prompt, option_a, option_b, option_c, opti
 (19, 2, 'A shirt costs 400 after a 20% discount. What was the original price?', '480', '500', '520', '600', 'B', 'HARD', '400 is 80% of the original, so original = 500.'),
 (20, 2, 'What is the average of 10, 20, and 30?', '15', '20', '25', '30', 'B', 'EASY', '(10 + 20 + 30) / 3 = 20.'),
 (21, 2, 'How many minutes are in 2.5 hours?', '120', '130', '150', '180', 'C', 'EASY', '2.5 × 60 = 150.'),
-(22, 2, 'If 5x = 45, what is x?', '7', '8', '9', '10', 'C', 'EASY', 'x = 45 / 5 = 9.');
+(22, 2, 'If 5x = 45, what is x?', '7', '8', '9', '10', 'C', 'EASY', 'x = 45 / 5 = 9.'),
+(23, 3, 'Choose the word closest in meaning to brief.', 'Long', 'Short', 'Loud', 'Heavy', 'B', 'EASY', 'Brief means short in duration or length.'),
+(24, 3, 'Which sentence is grammatically correct?', 'She go to work daily.', 'She goes to work daily.', 'She going to work daily.', 'She gone to work daily.', 'B', 'EASY', 'Third-person singular present takes -s: goes.'),
+(25, 3, 'The opposite of scarce is:', 'Rare', 'Abundant', 'Empty', 'Narrow', 'B', 'MEDIUM', 'Scarce means in short supply. Abundant means plentiful.'),
+(26, 4, 'The 1987 Philippine Constitution Bill of Rights is found in:', 'Article I', 'Article II', 'Article III', 'Article VI', 'C', 'EASY', 'Article III is the Bill of Rights.'),
+(27, 4, 'RA 6713 is commonly known as the:', 'Clean Air Act', 'Code of Conduct and Ethical Standards for Public Officials', 'Local Government Code', 'Anti-Graft Law', 'B', 'MEDIUM', 'RA 6713 is the Code of Conduct and Ethical Standards for Public Officials and Employees.'),
+(28, 4, 'Which branch of government makes laws?', 'Executive', 'Judiciary', 'Legislative', 'Constitutional commissions', 'C', 'EASY', 'The Legislative branch enacts laws.');
 
--- Seed sample exam
+-- Seed sample multi-section practice exam (questions grouped Verbal → Numerical → GK / GI)
 MERGE INTO exams (id, subject_id, title, duration_minutes, is_active, is_diagnostic, questions_per_subject, is_weekly) KEY(id) VALUES
-(1, 1, 'General Knowledge Practice Test', 10, TRUE, FALSE, NULL, FALSE);
+(1, 3, 'CSE-style Practice Test', 15, TRUE, FALSE, NULL, FALSE);
 
 -- Seed diagnostic exam (samples from question bank; activate after subjects/questions exist)
 MERGE INTO exams (id, subject_id, title, duration_minutes, is_active, is_diagnostic, questions_per_subject, is_weekly) KEY(id) VALUES
@@ -318,10 +332,16 @@ MERGE INTO exams (id, subject_id, title, duration_minutes, is_active, is_diagnos
 MERGE INTO exams (id, subject_id, title, duration_minutes, is_active, is_diagnostic, questions_per_subject, is_weekly) KEY(id) VALUES
 (3, 1, 'Weekly Exam', 40, TRUE, FALSE, 4, TRUE);
 
--- Link questions to practice exam
+-- Link questions to practice exam in CSE section order (Verbal → Numerical → GI → GK)
+DELETE FROM exam_questions WHERE exam_id = 1;
 MERGE INTO exam_questions (exam_id, question_id, sort_order) KEY(exam_id, question_id) VALUES
-(1, 1, 1),
-(1, 2, 2),
-(1, 3, 3),
-(1, 4, 4),
-(1, 5, 5);
+(1, 23, 1),
+(1, 24, 2),
+(1, 25, 3),
+(1, 13, 4),
+(1, 14, 5),
+(1, 15, 6),
+(1, 26, 7),
+(1, 27, 8),
+(1, 1, 9),
+(1, 2, 10);

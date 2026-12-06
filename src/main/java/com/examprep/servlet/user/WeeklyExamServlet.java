@@ -7,7 +7,9 @@ import com.examprep.model.Question;
 import com.examprep.model.User;
 import com.examprep.service.BehaviorTrackingService;
 import com.examprep.service.WeeklyRegimenService;
+import com.examprep.util.CseSubjectOrder;
 import com.examprep.util.IdCipher;
+import com.examprep.util.OptionShuffle;
 import com.examprep.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -110,6 +112,7 @@ public class WeeklyExamServlet extends HttpServlet {
             return;
         }
         List<Question> questions = weeklyRegimenService.getAttemptQuestions(attemptId);
+        OptionShuffle.applyForAttempt(questions, attemptId);
         boolean returnedFromLeave = behaviorTrackingService.acknowledgeReturnIfAway(user.getId(), attemptId);
         attempt = weeklyRegimenService.getAttempt(attemptId);
         int secondsPerQuestion = questions.isEmpty()
@@ -117,6 +120,7 @@ public class WeeklyExamServlet extends HttpServlet {
                 : Math.max(1, (attempt.getDurationMinutes() * 60) / questions.size());
         req.setAttribute("attempt", attempt);
         req.setAttribute("questions", questions);
+        req.setAttribute("examSections", CseSubjectOrder.distinctSubjectNames(questions));
         req.setAttribute("answers", weeklyRegimenService.getAnswerMap(attemptId));
         req.setAttribute("secondsPerQuestion", secondsPerQuestion);
         req.setAttribute("showReturnWarning", returnedFromLeave);

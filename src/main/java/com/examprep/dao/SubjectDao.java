@@ -3,6 +3,7 @@ package com.examprep.dao;
 import com.examprep.config.DatabaseManager;
 import com.examprep.model.ExamLevel;
 import com.examprep.model.Subject;
+import com.examprep.util.CseSubjectOrder;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -28,6 +29,7 @@ public class SubjectDao {
                 subjects.add(mapRow(rs));
             }
         }
+        CseSubjectOrder.sortSubjects(subjects);
         return subjects;
     }
 
@@ -47,6 +49,7 @@ public class SubjectDao {
                 subjects.add(mapRow(rs));
             }
         }
+        CseSubjectOrder.sortSubjects(subjects);
         return subjects;
     }
 

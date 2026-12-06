@@ -42,6 +42,9 @@ POST action=submit
 - Only the owning user may view/submit the attempt (403 otherwise).
 - Exam must be `active` to start.
 - Diagnostic exams (`is_diagnostic`) are **not** started via this route — use [diagnostic](../diagnostic/overview.md). `findActive()` excludes them from the dashboard list.
-- Questions come from `exam_questions` (fixed set).
+- Questions come from `exam_questions` (fixed set). Practice saves reorder selected items into **CSE subtest blocks** via `CseSubjectOrder` (Verbal → Numerical → Analytical → Clerical → General Information → other).
+- While taking the exam, the UI shows the current **section** (subject / category) in the header and on each question card — same pattern on weekly, checkpoint, and diagnostic.
 - Duration: `startedAt + durationMinutes`. Past deadline marks `EXPIRED` and still scores saved answers.
 - Score = (correct answers / total questions) × 100, 2 decimal places.
+
+Philippine Constitution items belong under **General Information** (not a separate subject). See [CSE question blueprint](../../content/cse-question-blueprint.md).

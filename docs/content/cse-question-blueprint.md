@@ -35,6 +35,8 @@ Create these `subjects` (names must match Excel `subject` exactly):
 
 The seeded **General Knowledge** placeholder is not a CSC subtest. Keep it only for demos, or retire it once the five subjects above have a real bank.
 
+Do **not** create a separate subject for “Philippine 1987 Constitution” — that is a General Information topic. Exam taking presents questions in subtest **sections** (itemized by subject) using `CseSubjectOrder`.
+
 Topic is a **writer tag**, not a database column. Keep it in the working spreadsheet; import only the [Excel contract](../features/question-import/overview.md) columns.
 
 ### Import limits

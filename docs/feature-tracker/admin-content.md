@@ -4,7 +4,8 @@ Subjects, questions, exams, and bulk import.
 
 | Feature | Status | Notes |
 |---------|--------|-------|
-| Subjects CRUD | Done | [admin-subjects](../features/admin-subjects/overview.md) |
+| Subjects CRUD | Done | [admin-subjects](../features/admin-subjects/overview.md); seed includes CSE subtests |
+| CSE subject / section order | Done | `CseSubjectOrder` for sampling, practice exam save, and take-exam UI |
 | Questions CRUD | Done | [admin-questions](../features/admin-questions/overview.md) |
 | Exams CRUD (+ attach questions) | Done | [admin-exams](../features/admin-exams/overview.md) |
 | Users admin list | Done | [admin-users](../features/admin-users/overview.md) |
