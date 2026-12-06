@@ -160,13 +160,17 @@ public class DiagnosticServlet extends HttpServlet {
             attempt = diagnosticService.getAttempt(attemptId);
         }
 
+        boolean retake = "1".equals(req.getParameter("retake"));
         req.setAttribute("attempt", attempt);
         req.setAttribute("questions", questions);
         req.setAttribute("answers", answers);
         req.setAttribute("secondsPerQuestion", secondsPerQuestion);
         req.setAttribute("showIntro", showIntro);
         req.setAttribute("showReturnWarning", returnedFromLeave);
-        req.setAttribute("retake", "1".equals(req.getParameter("retake")));
+        req.setAttribute("retake", retake);
+        // Stronger required-exam copy on intro (incomplete vs expired retake).
+        req.setAttribute("requiredNoticeMessageKey",
+                retake ? "requiredNotice.diagnostic.retake" : "requiredNotice.diagnostic.incomplete");
         req.setAttribute("deadline", diagnosticService.getDeadline(attempt)
                 .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
         req.getRequestDispatcher("/WEB-INF/jsp/user/diagnostic.jsp").forward(req, resp);

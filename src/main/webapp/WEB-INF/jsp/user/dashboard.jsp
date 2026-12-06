@@ -21,7 +21,79 @@
     <div class="alert alert-warning">${weeklyError}</div>
 </c:if>
 
-<c:if test="${weekly.missedWeekNotice}">
+<%-- Stacked required-exam notices (diagnostic → weekly → checkpoint). --%>
+<c:set var="hasWeeklyMissedRequiredNotice" value="false"/>
+<c:forEach var="notice" items="${requiredNotices}">
+    <c:if test="${notice.kind == 'WEEKLY_EXAM' && notice.severity == 'MISSED'}">
+        <c:set var="hasWeeklyMissedRequiredNotice" value="true"/>
+    </c:if>
+    <div class="alert alert-warning">
+        <c:choose>
+            <c:when test="${notice.kind == 'DIAGNOSTIC' && notice.severity == 'INCOMPLETE'}">
+                <fmt:message key="requiredNotice.diagnostic.incomplete"/>
+            </c:when>
+            <c:when test="${notice.kind == 'DIAGNOSTIC'}">
+                <fmt:message key="requiredNotice.diagnostic.retake"/>
+            </c:when>
+            <c:when test="${notice.kind == 'WEEKLY_EXAM' && notice.severity == 'MISSED'}">
+                <fmt:message key="requiredNotice.weekly.missed"/>
+            </c:when>
+            <c:when test="${notice.kind == 'WEEKLY_EXAM'}">
+                <fmt:message key="requiredNotice.weekly.due"/>
+            </c:when>
+            <c:when test="${notice.kind == 'CHECKPOINT' && notice.severity == 'MISSED'}">
+                <fmt:message key="requiredNotice.checkpoint.missed"/>
+            </c:when>
+            <c:otherwise>
+                <fmt:message key="requiredNotice.checkpoint.due"/>
+            </c:otherwise>
+        </c:choose>
+        <c:if test="${notice.followUpSent && not empty notice.followUpEmail}">
+            <p class="hint">
+                <c:choose>
+                    <c:when test="${notice.kind == 'DIAGNOSTIC' && notice.severity == 'INCOMPLETE'}">
+                        <fmt:message key="dashboard.followUpDiagnostic"><fmt:param value="${fn:escapeXml(notice.followUpEmail)}"/></fmt:message>
+                    </c:when>
+                    <c:when test="${notice.kind == 'DIAGNOSTIC'}">
+                        <fmt:message key="dashboard.followUpDiagnosticAbandoned"><fmt:param value="${fn:escapeXml(notice.followUpEmail)}"/></fmt:message>
+                    </c:when>
+                    <c:when test="${notice.kind == 'WEEKLY_EXAM' && notice.severity == 'MISSED'}">
+                        <fmt:message key="dashboard.followUpExamMissed"><fmt:param value="${fn:escapeXml(notice.followUpEmail)}"/></fmt:message>
+                    </c:when>
+                    <c:when test="${notice.kind == 'WEEKLY_EXAM'}">
+                        <fmt:message key="dashboard.followUpExam"><fmt:param value="${fn:escapeXml(notice.followUpEmail)}"/></fmt:message>
+                    </c:when>
+                    <c:when test="${notice.kind == 'CHECKPOINT' && notice.severity == 'MISSED'}">
+                        <fmt:message key="dashboard.followUpCheckpointMissed"><fmt:param value="${fn:escapeXml(notice.followUpEmail)}"/></fmt:message>
+                    </c:when>
+                    <c:when test="${notice.kind == 'CHECKPOINT'}">
+                        <fmt:message key="dashboard.followUpCheckpoint"><fmt:param value="${fn:escapeXml(notice.followUpEmail)}"/></fmt:message>
+                    </c:when>
+                </c:choose>
+            </p>
+        </c:if>
+        <c:if test="${not empty notice.ctaPath}">
+            <div class="actions">
+                <a href="${ctx}${notice.ctaPath}" class="btn btn-primary">
+                    <c:choose>
+                        <c:when test="${notice.kind == 'DIAGNOSTIC'}">
+                            <fmt:message key="requiredNotice.cta.diagnostic"/>
+                        </c:when>
+                        <c:when test="${notice.kind == 'WEEKLY_EXAM'}">
+                            <fmt:message key="requiredNotice.cta.weekly"/>
+                        </c:when>
+                        <c:otherwise>
+                            <fmt:message key="requiredNotice.cta.checkpoint"/>
+                        </c:otherwise>
+                    </c:choose>
+                </a>
+            </div>
+        </c:if>
+    </div>
+</c:forEach>
+
+<%-- Legacy missed-week banner only when the stacked list does not already cover it. --%>
+<c:if test="${weekly.missedWeekNotice && not hasWeeklyMissedRequiredNotice}">
     <div class="alert alert-warning">
         <fmt:message key="dashboard.missedWeek"/>
         <c:if test="${weekly.missedExamFollowUpSent && weekly.studyPlan != null}">
