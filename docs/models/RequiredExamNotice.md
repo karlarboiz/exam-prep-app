@@ -1,28 +1,31 @@
-# RequiredExamNotice (proposed)
+# RequiredExamNotice
 
-**Status:** Spec only — not yet a Java class.  
+**Source:** `com.examprep.model.RequiredExamNotice`  
+**Status:** Shipped (DTO).  
 **Purpose:** View/DTO for one outstanding **required** exam the student must still answer. Used by dashboard (and optionally diagnostic landing) attributes; not a persisted entity by itself.
+
+Built by `RequiredExamNoticeService.listOutstanding(userId)` in priority order: diagnostic → weekly exam → checkpoint. Optional practice is never included.
 
 ## Fields
 
 | Field | Type | Notes |
 |-------|------|-------|
 | kind | RequiredExamKind | `DIAGNOSTIC`, `WEEKLY_EXAM`, `CHECKPOINT` |
-| severity | RequiredExamSeverity | `DUE` (still open) or `MISSED` / `INCOMPLETE` (gate or week ended unfinished) |
-| ctaPath | String | App-relative path, e.g. `/user/weekly` |
+| severity | RequiredExamSeverity | `DUE` (still open), `MISSED` (week ended unfinished), or `INCOMPLETE` (diagnostic gate open) |
+| ctaPath | String | App-relative path: `/user/diagnostic`, `/user/weekly`, or `/user/checkpoint` |
 | regimenId | Long? | Set for weekly / checkpoint notices |
-| attemptId | Long? | Optional resume target for in-progress diagnostic / weekly |
+| attemptId | Long? | Resume target for in-progress diagnostic / weekly / checkpoint when available |
 | followUpSent | boolean | True when the matching email dedupe row exists |
 | followUpEmail | String? | Address shown in dashboard hint when mail was sent |
 
-## Related enums (proposed)
+## Related enums
 
 ### RequiredExamKind
 
 | Value | Meaning |
 |-------|---------|
 | DIAGNOSTIC | Placement exam incomplete |
-| WEEKLY_EXAM | Official weekly form without `official_attempt_id` |
+| WEEKLY_EXAM | Official weekly form without `official_attempt_id` (or a prior missed week) |
 | CHECKPOINT | Required mid-week checkpoint unfinished |
 
 ### RequiredExamSeverity
@@ -33,13 +36,15 @@
 | MISSED | Week ended without completion (weekly / checkpoint) |
 | INCOMPLETE | Diagnostic gate still open (includes expired attempts that require retake) |
 
+## Service
+
+`RequiredExamNoticeService`:
+
+- `listOutstanding(userId)` — if diagnostic incomplete, returns one `DIAGNOSTIC` / `INCOMPLETE` notice (with resumable `attemptId` when present). Otherwise maps weekly regimen dashboard state into weekly / checkpoint notices.
+- `sweepDiagnosticFollowUps(userId)` — for `USER` with an active grant, incomplete diagnostic, and delay elapsed (`required.diagnostic.followup.after.days` from redeem / `created_at`), sends `DIAGNOSTIC_DUE` (and `DIAGNOSTIC_ABANDONED` after an expired diagnostic attempt) via `MailService.sendDiagnosticFollowUp` + `UserFollowUpDao` at most once per kind.
+
 ## Persistence note
 
-Email dedupe today lives in `regimen_follow_ups` + `FollowUpKind` (week-scoped only). For diagnostic (user-scoped), either:
-
-1. Add `DIAGNOSTIC_DUE` / `DIAGNOSTIC_ABANDONED` to a new `user_follow_ups (user_id, kind, sent_at)` table with unique `(user_id, kind)`, **or**
-2. Generalize follow-ups into one table with nullable `user_id` / `regimen_id` and a check that exactly one scope is set.
-
-Prefer (1) for a smaller first change. Keep writing bodies through `email_outbox` via `MailService`.
+Email dedupe for diagnostic (user-scoped) lives in `user_follow_ups` + `UserFollowUpKind`. Week-scoped weekly / checkpoint dedupe remains in `regimen_follow_ups` + `FollowUpKind`. Bodies still go through `email_outbox` via `MailService`.
 
 See [feature overview](../features/required-exam-notifications/overview.md).
