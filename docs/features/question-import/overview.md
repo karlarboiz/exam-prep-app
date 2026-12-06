@@ -11,11 +11,12 @@ Re-import **upserts within a batch**: the same batch label + subject name + prom
 | Trigger | Entry | Notes |
 |---------|--------|-------|
 | CLI batch job | `QuestionImportJob` | Path to `.xlsx`; optional batch label (defaults to `cse-import-YYYY-MM-DD`) |
+| CLI export job | `QuestionExportJob` | Writes current bank to `.xlsx`; optional `subjectId` / `batchLabel` filters |
 | Admin upload | `POST /admin/questions` with `action=import` | Multipart file upload; requires `Role.ADMIN`. Batch label defaults to `cse-import-YYYY-MM-DD` |
 | Admin template | `GET /admin/questions?action=template` | Sample `.xlsx` with headers + one example row |
 | Admin export | `GET /admin/questions?action=export` | Current bank; optional `subjectId` and `batchLabel` filters |
 
-All parse/write paths share `ExcelQuestionParser` / `ExcelQuestionWriter` and `QuestionImportService`.
+All parse/write paths share `ExcelQuestionParser` / `ExcelQuestionWriter` and `QuestionImportService`. Ad-hoc CLI export uses `QuestionExportService` (same Excel columns, including correct answers and explanations).
 
 ## Flow
 
@@ -65,12 +66,27 @@ The default for admin upload and CLI (when omitted) is **`cse-import-YYYY-MM-DD`
 
 ## CLI
 
+### Import
+
 ```bash
 mvn -q exec:java -Dexec.mainClass=com.examprep.job.QuestionImportJob -Dexec.args="path/to/questions.xlsx"
 mvn -q exec:java -Dexec.mainClass=com.examprep.job.QuestionImportJob -Dexec.args="path/to/questions.xlsx cse-import-2026-08-23"
 ```
 
 Exit `0` when at least one row was imported **or** updated and the file was readable. Non-zero if the file is unreadable or zero rows were written when errors exist.
+
+### Export
+
+Ad-hoc dump of questions and answers already in the configured H2 database (`db.url` in `app.properties`, typically `./data/examprep`):
+
+```bash
+mvn -q exec:java -Dexec.mainClass=com.examprep.job.QuestionExportJob -Dexec.args="path/to/questions.xlsx"
+mvn -q exec:java -Dexec.mainClass=com.examprep.job.QuestionExportJob -Dexec.args="path/to/questions.xlsx 3"
+mvn -q exec:java -Dexec.mainClass=com.examprep.job.QuestionExportJob -Dexec.args="path/to/questions.xlsx - cse-import-2026-08-23"
+mvn -q exec:java -Dexec.mainClass=com.examprep.job.QuestionExportJob -Dexec.args="path/to/questions.xlsx 3 __unlabeled__"
+```
+
+Args: output `.xlsx` path; optional `subjectId` (`-` = all subjects); optional `batchLabel` (`__unlabeled__` for unlabeled rows). Prints `Exported: N` and the absolute path. Exit `0` on success.
 
 ## Related
 

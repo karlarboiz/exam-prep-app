@@ -1,15 +1,47 @@
 (function () {
-    var script = document.currentScript;
-    var ctx = (script && script.getAttribute('data-context-path')) || '';
+    'use strict';
 
-    var input = document.getElementById('imageUrl');
-    var preview = document.getElementById('imagePreview');
-    var img = document.getElementById('imagePreviewImg');
-    if (input && preview && img) {
+    function initQuestionFilters() {
+        var form = document.getElementById('questionFilterForm');
+        if (!form) {
+            return;
+        }
+        form.querySelectorAll('select').forEach(function (select) {
+            select.addEventListener('change', function () {
+                form.submit();
+            });
+        });
+    }
+
+    function initConfirmForms() {
+        document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                var message = form.getAttribute('data-confirm');
+                if (message && !window.confirm(message)) {
+                    event.preventDefault();
+                }
+            });
+        });
+    }
+
+    function initImagePreview() {
+        var input = document.getElementById('imageUrl');
+        var preview = document.getElementById('imagePreview');
+        var img = document.getElementById('imagePreviewImg');
+        if (!input || !preview || !img) {
+            return;
+        }
+
+        var ctx = preview.getAttribute('data-ctx') || '';
+
         function resolveSrc(value) {
             var url = (value || '').trim();
-            if (!url) return '';
-            if (url.charAt(0) === '/') return ctx + url;
+            if (!url) {
+                return '';
+            }
+            if (url.charAt(0) === '/') {
+                return ctx + url;
+            }
             return url;
         }
 
@@ -33,9 +65,13 @@
         refreshPreview();
     }
 
-    var optionList = document.getElementById('optionOrderList');
-    var correctSelect = document.getElementById('correctOption');
-    if (optionList) {
+    function initOptionOrder() {
+        var optionList = document.getElementById('optionOrderList');
+        var correctSelect = document.getElementById('correctOption');
+        if (!optionList) {
+            return;
+        }
+
         var letters = ['A', 'B', 'C', 'D'];
         var labelTpl = optionList.getAttribute('data-option-label-tpl') || 'Option {0}';
         var activeRow = null;
@@ -254,169 +290,56 @@
             applyOptionOrder();
             handle.focus();
         });
-
-        function optionRows() {
-            return Array.prototype.slice.call(optionList.querySelectorAll('.option-order-row'));
-        }
-
-        function applyOptionOrder() {
-            var correctLetter = correctSelect ? correctSelect.value : '';
-            var correctRow = null;
-            optionRows().forEach(function (row) {
-                if (row.getAttribute('data-letter') === correctLetter) {
-                    correctRow = row;
-                }
-            });
-
-            optionRows().forEach(function (row, index) {
-                var letter = letters[index];
-                var field = row.querySelector('input[type="text"]');
-                var letterLabel = row.querySelector('.option-letter');
-                row.setAttribute('data-letter', letter);
-                if (letterLabel) {
-                    letterLabel.textContent = letter;
-                    letterLabel.setAttribute('for', 'option' + letter);
-                }
-                if (field) {
-                    field.id = 'option' + letter;
-                    field.name = 'option' + letter;
-                    field.setAttribute('aria-label', labelTpl.replace('{0}', letter));
-                }
-            });
-
-            if (correctSelect && correctRow) {
-                correctSelect.value = correctRow.getAttribute('data-letter');
-            }
-        }
-
-        function moveRowToPoint(clientX, clientY) {
-            if (!activeRow) {
-                return;
-            }
-            activeRow.classList.add('is-pointer-pass');
-            var el = document.elementFromPoint(clientX, clientY);
-            activeRow.classList.remove('is-pointer-pass');
-            var target = el && el.closest ? el.closest('.option-order-row') : null;
-            if (!target || target === activeRow || !optionList.contains(target)) {
-                return;
-            }
-            var rect = target.getBoundingClientRect();
-            if ((clientY - rect.top) > rect.height / 2) {
-                target.after(activeRow);
-            } else {
-                target.before(activeRow);
-            }
-        }
-
-        function endPointerDrag(event) {
-            if (pointerId !== event.pointerId) {
-                return;
-            }
-            var handle = activeRow && activeRow.querySelector('.option-drag-handle');
-            if (handle && handle.releasePointerCapture) {
-                try {
-                    handle.releasePointerCapture(event.pointerId);
-                } catch (ignored) {
-                    // Already released
-                }
-            }
-            if (activeRow) {
-                activeRow.classList.remove('is-dragging');
-                if (dragging) {
-                    applyOptionOrder();
-                }
-            }
-            activeRow = null;
-            pointerId = null;
-            dragging = false;
-        }
-
-        optionList.addEventListener('pointerdown', function (event) {
-            var handle = event.target.closest('.option-drag-handle');
-            var row = handle && handle.closest('.option-order-row');
-            if (!row || event.button !== 0) {
-                return;
-            }
-            activeRow = row;
-            pointerId = event.pointerId;
-            dragging = false;
-            startY = event.clientY;
-            if (handle.setPointerCapture) {
-                handle.setPointerCapture(event.pointerId);
-            }
-        });
-
-        optionList.addEventListener('pointermove', function (event) {
-            if (pointerId !== event.pointerId || !activeRow) {
-                return;
-            }
-            if (!dragging && Math.abs(event.clientY - startY) < 4) {
-                return;
-            }
-            dragging = true;
-            activeRow.classList.add('is-dragging');
-            moveRowToPoint(event.clientX, event.clientY);
-        });
-
-        optionList.addEventListener('pointerup', endPointerDrag);
-        optionList.addEventListener('pointercancel', endPointerDrag);
-
-        optionList.addEventListener('keydown', function (event) {
-            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
-                return;
-            }
-            var handle = event.target.closest('.option-drag-handle');
-            var row = handle && handle.closest('.option-order-row');
-            if (!row) {
-                return;
-            }
-            event.preventDefault();
-            if (event.key === 'ArrowUp' && row.previousElementSibling) {
-                optionList.insertBefore(row, row.previousElementSibling);
-            } else if (event.key === 'ArrowDown' && row.nextElementSibling) {
-                optionList.insertBefore(row.nextElementSibling, row);
-            }
-            applyOptionOrder();
-            handle.focus();
-        });
     }
 
-    var form = document.getElementById('batchDeleteForm');
-    var selectAll = document.getElementById('selectAllQuestions');
-    if (!form || !selectAll) return;
-
-    function questionChecks() {
-        return Array.prototype.slice.call(document.querySelectorAll('input.question-check'));
-    }
-
-    function syncSelectAll() {
-        var boxes = questionChecks();
-        var checked = boxes.filter(function (box) { return box.checked; }).length;
-        selectAll.checked = boxes.length > 0 && checked === boxes.length;
-        selectAll.indeterminate = checked > 0 && checked < boxes.length;
-    }
-
-    selectAll.addEventListener('change', function () {
-        questionChecks().forEach(function (box) {
-            box.checked = selectAll.checked;
-        });
-        selectAll.indeterminate = false;
-    });
-
-    questionChecks().forEach(function (box) {
-        box.addEventListener('change', syncSelectAll);
-    });
-
-    form.addEventListener('submit', function (event) {
-        var count = questionChecks().filter(function (box) { return box.checked; }).length;
-        if (count === 0) {
-            event.preventDefault();
-            alert(form.getAttribute('data-select-none'));
+    function initBatchDelete() {
+        var form = document.getElementById('batchDeleteForm');
+        var selectAll = document.getElementById('selectAllQuestions');
+        if (!form || !selectAll) {
             return;
         }
-        var confirmTpl = form.getAttribute('data-confirm-tpl') || '';
-        if (!confirm(confirmTpl.replace('{0}', String(count)))) {
-            event.preventDefault();
+
+        function questionChecks() {
+            return Array.prototype.slice.call(document.querySelectorAll('input.question-check'));
         }
+
+        function syncSelectAll() {
+            var boxes = questionChecks();
+            var checked = boxes.filter(function (box) { return box.checked; }).length;
+            selectAll.checked = boxes.length > 0 && checked === boxes.length;
+            selectAll.indeterminate = checked > 0 && checked < boxes.length;
+        }
+
+        selectAll.addEventListener('change', function () {
+            questionChecks().forEach(function (box) {
+                box.checked = selectAll.checked;
+            });
+            selectAll.indeterminate = false;
+        });
+
+        questionChecks().forEach(function (box) {
+            box.addEventListener('change', syncSelectAll);
+        });
+
+        form.addEventListener('submit', function (event) {
+            var count = questionChecks().filter(function (box) { return box.checked; }).length;
+            if (count === 0) {
+                event.preventDefault();
+                alert(form.getAttribute('data-select-none'));
+                return;
+            }
+            var confirmTpl = form.getAttribute('data-confirm-tpl') || '';
+            if (!window.confirm(confirmTpl.replace('{0}', String(count)))) {
+                event.preventDefault();
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        initQuestionFilters();
+        initConfirmForms();
+        initImagePreview();
+        initOptionOrder();
+        initBatchDelete();
     });
 })();

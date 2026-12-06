@@ -29,22 +29,26 @@
 </c:if>
 
 <div class="filter-bar">
-    <form method="get" action="${ctx}/admin/questions">
-        <label><fmt:message key="questions.filterSubject"/></label>
-        <select name="subjectId" onchange="this.form.submit()">
+    <form id="questionFilterForm" method="get" action="${ctx}/admin/questions">
+        <div class="filter-field">
+            <label for="filterSubjectId"><fmt:message key="questions.filterSubject"/></label>
+            <select id="filterSubjectId" name="subjectId">
             <option value=""><fmt:message key="questions.allSubjects"/></option>
             <c:forEach var="s" items="${subjects}">
                 <option value="${s.id}" ${filterSubjectId == s.id ? 'selected' : ''}><c:out value="${s.name}"/></option>
             </c:forEach>
-        </select>
-        <label><fmt:message key="questions.filterBatch"/></label>
-        <select name="batchLabel" onchange="this.form.submit()">
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="filterBatchLabel"><fmt:message key="questions.filterBatch"/></label>
+            <select id="filterBatchLabel" name="batchLabel">
             <option value=""><fmt:message key="questions.allBatches"/></option>
             <option value="__unlabeled__" ${filterBatchLabel == '__unlabeled__' ? 'selected' : ''}><fmt:message key="questions.unlabeled"/></option>
             <c:forEach var="label" items="${batchLabels}">
                 <option value="${label}" ${filterBatchLabel == label ? 'selected' : ''}>${label}</option>
             </c:forEach>
-        </select>
+            </select>
+        </div>
     </form>
 </div>
 
@@ -189,7 +193,8 @@
                 <input type="text" id="imageUrl" name="imageUrl" value="<c:out value='${editQuestion.imageUrl}'/>"
                        maxlength="500" placeholder="https://… or /media/diagram.png" autocomplete="off">
                 <p class="field-hint"><fmt:message key="questions.imageHint"/></p>
-                <figure id="imagePreview" class="question-figure admin-image-preview${empty editQuestion.imageUrl ? ' is-hidden' : ''}" data-question-image>
+                <figure id="imagePreview" class="question-figure admin-image-preview${empty editQuestion.imageUrl ? ' is-hidden' : ''}"
+                        data-question-image data-ctx="<c:out value='${ctx}'/>">
                     <button type="button" class="question-image-trigger" aria-label="<fmt:message key="questions.enlargePreview"/>">
                         <img class="question-image" id="imagePreviewImg"
                              <c:if test="${not empty editQuestion.imageUrl}">
@@ -273,8 +278,7 @@
                 <td class="actions">
                     <a href="${ctx}/admin/questions?edit=${ep:enc(q.id)}" class="btn btn-sm"><fmt:message key="action.edit"/></a>
                     <form method="post" action="${ctx}/admin/questions" class="inline-form"
-                          data-confirm="${confirmDeleteQuestion}"
-                          onsubmit="return confirm(this.dataset.confirm);">
+                          data-confirm="${confirmDeleteQuestion}">
                         <ep:csrf/>
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="id" value="${q.id}">
@@ -294,6 +298,6 @@
     </c:if>
 </div>
 
-<script src="${ctx}/js/question-image.js"></script>
-<script src="${ctx}/js/admin-questions.js" data-context-path="${ctx}"></script>
+<script src="${ctx}/js/question-image.js" defer></script>
+<script src="${ctx}/js/admin-questions.js" defer></script>
 <%@ include file="/WEB-INF/jsp/layout/footer.jsp" %>
