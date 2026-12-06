@@ -11,8 +11,9 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Emails students who miss a weekly exam or checkpoint even if they do not open the app.
- * A dashboard visit sends the same follow-up immediately.
+ * Emails students who miss required exams even if they do not open the app:
+ * incomplete/abandoned diagnostic, weekly exam, or checkpoint.
+ * A dashboard visit sends the same follow-up immediately for weekly kinds.
  */
 public final class FollowUpMailJob {
 
@@ -44,18 +45,23 @@ public final class FollowUpMailJob {
 
     static void runOnce() {
         WeeklyRegimenService regimens = new WeeklyRegimenService();
+        RequiredExamNoticeService requiredNotices = new RequiredExamNoticeService();
         UserDao userDao = new UserDao();
         AccessGrantDao accessGrantDao = new AccessGrantDao();
         try {
             for (User user : userDao.findAll()) {
-                if (user.getRole() != Role.USER || user.getDiagnosticCompletedAt() == null) {
+                if (user.getRole() != Role.USER) {
                     continue;
                 }
                 if (accessGrantDao.findActiveByUserId(user.getId()).isEmpty()) {
                     continue;
                 }
                 try {
-                    regimens.sweepFollowUps(user.getId());
+                    if (user.getDiagnosticCompletedAt() == null) {
+                        requiredNotices.sweepDiagnosticFollowUps(user.getId());
+                    } else {
+                        regimens.sweepFollowUps(user.getId());
+                    }
                 } catch (Exception e) {
                     System.err.println("[follow-up] user " + user.getId() + ": " + e.getMessage());
                 }
