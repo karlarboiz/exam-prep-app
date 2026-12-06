@@ -6,6 +6,7 @@ import com.examprep.dao.WeeklyRegimenDao;
 import com.examprep.model.FollowUpKind;
 import com.examprep.model.StudyPlan;
 import com.examprep.model.User;
+import com.examprep.model.UserFollowUpKind;
 import com.examprep.model.WeeklyRegimen;
 import com.examprep.model.WeeklySubjectScore;
 import jakarta.mail.Authenticator;
@@ -58,6 +59,19 @@ public class MailService {
         }
         send(user.getId(), regimen.getId(), user.getEmail(), subjectFor(regimen, kind),
                 bodyFor(user, regimen, kind));
+        return true;
+    }
+
+    /**
+     * One follow-up for an incomplete or abandoned placement diagnostic.
+     * Caller records {@code user_follow_ups} so the same kind is not sent twice.
+     * Regimen id is null — diagnostic scope is the user.
+     */
+    public boolean sendDiagnosticFollowUp(User user, UserFollowUpKind kind) throws SQLException {
+        if (user == null || user.getEmail() == null || user.getEmail().isBlank() || kind == null) {
+            return false;
+        }
+        send(user.getId(), null, user.getEmail(), subjectFor(kind), bodyFor(user, kind));
         return true;
     }
 
@@ -151,6 +165,13 @@ public class MailService {
         };
     }
 
+    private static String subjectFor(UserFollowUpKind kind) {
+        return switch (kind) {
+            case DIAGNOSTIC_DUE -> "Placement diagnostic still open";
+            case DIAGNOSTIC_ABANDONED -> "Placement diagnostic needs a retake";
+        };
+    }
+
     private String bodyFor(User user, WeeklyRegimen regimen, FollowUpKind kind) {
         String when = regimen.getWeekEnd() == null ? "" : WHEN.format(regimen.getWeekEnd());
         StringBuilder sb = new StringBuilder();
@@ -173,6 +194,21 @@ public class MailService {
                     .append("That checkpoint was a requirement of the week. Your study plan is still available.\n\n")
                     .append("Study plan: ")
                     .append(link("/user/study-plan?regimenId=" + regimen.getId()));
+        }
+        sb.append('\n');
+        return sb.toString();
+    }
+
+    private String bodyFor(User user, UserFollowUpKind kind) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Hi ").append(user.getUsername()).append(",\n\n");
+        switch (kind) {
+            case DIAGNOSTIC_DUE -> sb.append("Follow-up: your placement diagnostic is still incomplete. ")
+                    .append("Finish it so your weekly regimen can start.\n\n")
+                    .append("Diagnostic: ").append(link("/user/diagnostic"));
+            case DIAGNOSTIC_ABANDONED -> sb.append("Follow-up: your placement diagnostic attempt expired or was abandoned. ")
+                    .append("Retake it to continue into the weekly regimen.\n\n")
+                    .append("Diagnostic: ").append(link("/user/diagnostic"));
         }
         sb.append('\n');
         return sb.toString();
