@@ -19,4 +19,4 @@ The intro always surfaces required-exam copy via `.alert.alert-warning`:
 
 ## Exam UI
 
-One question at a time with Previous / Next, per-question and overall timers (same UX as take-exam). Shows subject name on each question. Submit confirms then posts to `/user/diagnostic`.
+One question at a time with Previous / Next, per-question and overall timers (same UX as take-exam). Questions are itemized by CSE **section** (subject): header `.exam-section` and per-card `.exam-section-label` update as the examinee moves between Verbal, Numerical, and the other subtests. Submit confirms then posts to `/user/diagnostic`.

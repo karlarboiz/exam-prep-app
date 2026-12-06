@@ -31,6 +31,7 @@ import com.examprep.model.WeeklyDashboard;
 import com.examprep.model.WeeklyRegimen;
 import com.examprep.model.WeeklyRegimenStatus;
 import com.examprep.model.WeeklySubjectScore;
+import com.examprep.util.CseSubjectOrder;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -726,14 +727,19 @@ public class WeeklyRegimenService {
         }
         Set<Long> seen = regimenDao.findSeenQuestionIds(user.getId());
         Set<Long> thisForm = new HashSet<>(regimenDao.findFormQuestionIds(regimen.getId()));
+        // Walk subjects in CSE order so the picked set can be stored as category blocks.
         List<Question> pool = new ArrayList<>();
-        for (Long subjectId : weakSubjects) {
-            for (Question q : questionDao.findBySubjectId(subjectId)) {
+        for (Subject subject : subjectDao.findByExamLevel(user.getExamLevel())) {
+            if (!weakSubjects.contains(subject.getId())) {
+                continue;
+            }
+            for (Question q : questionDao.findBySubjectId(subject.getId())) {
                 if (!thisForm.contains(q.getId())) {
                     pool.add(q);
                 }
             }
         }
-        return QuestionSampler.pick(pool, checkpointQuestionCount(), thisForm, seen);
+        List<Long> picked = QuestionSampler.pick(pool, checkpointQuestionCount(), thisForm, seen);
+        return CseSubjectOrder.groupQuestionIds(picked, questionDao.findByIds(picked));
     }
 }

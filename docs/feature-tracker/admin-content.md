@@ -4,7 +4,8 @@ Subjects, questions, exams, and bulk import.
 
 | Feature | Status | Notes |
 |---------|--------|-------|
-| Subjects CRUD | Done | [admin-subjects](../features/admin-subjects/overview.md) |
+| Subjects CRUD | Done | [admin-subjects](../features/admin-subjects/overview.md); seed includes CSE subtests |
+| CSE subject / section order | Done | `CseSubjectOrder` for sampling, practice exam save, and take-exam UI |
 | Questions CRUD | Done | [admin-questions](../features/admin-questions/overview.md) |
 | Exams CRUD (+ attach questions) | Done | [admin-exams](../features/admin-exams/overview.md) |
 | Users admin list | Done | [admin-users](../features/admin-users/overview.md) |
@@ -17,4 +18,5 @@ Subjects, questions, exams, and bulk import.
 | Question bank Excel export | Done | `GET /admin/questions?action=export` (optional `subjectId` / `batchLabel`) |
 | Question bank CLI export | Done | `QuestionExportJob` + `QuestionExportService`; same Excel shape as admin export |
 | Reorder questions on a practice exam | Done | Up/Down on `/admin/exams`; stored as `exam_questions.sort_order` |
-| Batch delete questions | Done | Checkboxes + select-all on `/admin/questions`; `POST action=deleteBatch` |
+| Batch delete questions | Done | Checkboxes + select-all on `/admin/questions`; `POST action=deleteBatch`; JS in `js/admin-questions.js` for CSP |
+| Drag-and-drop option letter assignment | Done | Edit form on `/admin/questions`; letters stay A–D in order; text moves; correct key follows the text |

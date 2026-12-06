@@ -31,11 +31,25 @@
      data-feedback-explanation="<c:out value='${feedbackExplanation}'/>">
 <div class="exam-header">
     <h1><c:out value="${attempt.examTitle}"/></h1>
-    <p class="exam-meta"><c:out value="${attempt.subjectName}"/> &middot; <fmt:message key="exam.questions"><fmt:param value="${questions.size()}"/></fmt:message></p>
+    <p class="exam-meta">
+        <c:choose>
+            <c:when test="${not empty examSections && examSections.size() > 1}">
+                <fmt:message key="exam.sections"><fmt:param value="${examSections.size()}"/></fmt:message>
+            </c:when>
+            <c:when test="${not empty examSections}">
+                <c:out value="${examSections[0]}"/>
+            </c:when>
+            <c:otherwise>
+                <c:out value="${attempt.subjectName}"/>
+            </c:otherwise>
+        </c:choose>
+        &middot; <fmt:message key="exam.questions"><fmt:param value="${questions.size()}"/></fmt:message>
+    </p>
     <p class="exam-meta"><fmt:message key="exam.answersShown"><fmt:param>
         <fmt:message key="exam.reveal.${attempt.answerRevealMode}"/>
     </fmt:param></fmt:message></p>
     <p class="hint exam-integrity-note"><fmt:message key="exam.integrityNote"/></p>
+    <p class="exam-section" id="exam-section"><c:out value="${empty questions[0].subjectName ? '' : questions[0].subjectName}"/></p>
     <p class="exam-progress" id="exam-progress"><fmt:message key="exam.questionOf"><fmt:param value="1"/><fmt:param value="${questions.size()}"/></fmt:message></p>
     <div class="timer-bar">
         <div class="timer-slot">
@@ -60,8 +74,10 @@
         <div class="question-card${status.index == 0 ? '' : ' is-hidden'}${empty q.imageUrl ? '' : ' has-image'}"
              data-index="${status.index}"
              data-question-id="${q.id}"
+             data-subject-name="<c:out value='${q.subjectName}'/>"
              data-has-image="${not empty q.imageUrl}"
              data-answered="${not empty fb ? '1' : '0'}">
+            <p class="exam-section-label"><c:out value="${q.subjectName}"/></p>
             <h3><fmt:message key="exam.question"><fmt:param value="${status.index + 1}"/></fmt:message></h3>
             <p class="question-prompt"><c:out value="${q.prompt}"/></p>
             <c:set var="imageUrl" value="${q.imageUrl}"/>

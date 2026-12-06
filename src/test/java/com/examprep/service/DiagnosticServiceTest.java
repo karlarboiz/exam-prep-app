@@ -135,8 +135,9 @@ class DiagnosticServiceTest extends DatabaseTestSupport {
         ExamAttempt sampled = diagnosticService.startDiagnostic(user.getId());
         assertFalse(diagnosticService.getAttemptQuestions(sampled.getId()).isEmpty());
 
-        subjectDao.update(1L, "General Knowledge", "x", false, false);
-        subjectDao.update(2L, "Numerical Ability", "x", false, false);
+        for (com.examprep.model.Subject subject : subjectDao.findAll()) {
+            subjectDao.update(subject.getId(), subject.getName(), "x", false, false);
+        }
         User professional = student("pro", ExamLevel.PROFESSIONAL);
         for (Exam exam : examDao.findAll()) {
             if (exam.isDiagnostic() && exam.isActive()) {

@@ -27,6 +27,7 @@
     const timerEl = document.getElementById('timer');
     const questionTimerEl = document.getElementById('question-timer');
     const progressEl = document.getElementById('exam-progress');
+    const sectionEl = document.getElementById('exam-section');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
     const submitBtn = document.getElementById('submitBtn');
@@ -81,6 +82,11 @@
             card.classList.toggle('is-hidden', i !== currentIndex);
         });
         updateProgressLabel();
+        if (sectionEl) {
+            const subjectName = cards[currentIndex].dataset.subjectName || '';
+            sectionEl.textContent = subjectName;
+            sectionEl.classList.toggle('is-hidden', !subjectName);
+        }
         if (prevBtn) {
             prevBtn.disabled = currentIndex === 0;
         }

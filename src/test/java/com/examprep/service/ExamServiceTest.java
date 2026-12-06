@@ -40,7 +40,7 @@ class ExamServiceTest extends DatabaseTestSupport {
         assertFalse(examService.getActiveExams().isEmpty());
         assertFalse(examService.getActiveExams(ExamLevel.PROFESSIONAL).isEmpty());
         assertTrue(examService.getExam(1L).isPresent());
-        assertEquals(5, examService.getExamQuestions(1L).size());
+        assertEquals(10, examService.getExamQuestions(1L).size());
     }
 
     @Test

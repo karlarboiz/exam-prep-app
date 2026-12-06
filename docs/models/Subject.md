@@ -10,11 +10,15 @@
 | professional | boolean | Visible on Professional exam track (`is_professional`) |
 | subProfessional | boolean | Visible on Sub-Professional exam track (`is_sub_professional`) |
 
-Subjects group questions and exams. At least one level flag must be true for students on that track to see the subject (and its practice exams) on the dashboard.
+Subjects are the CSE **categories / subtests**. They group questions and exams. At least one level flag must be true for students on that track to see the subject (and its practice exams) on the dashboard.
+
+Lists used for sampling and admin pickers are sorted with `CseSubjectOrder` (not alphabetically): Verbal Ability → Numerical Ability → Analytical Ability → Clerical Ability → General Information → General Knowledge → other names.
+
+Philippine 1987 Constitution content is a **topic under General Information**, not its own subject (aliases still rank with GI if someone creates that name).
 
 ## Seed
 
-`schema.sql` seeds **General Knowledge** with both `is_professional` and `is_sub_professional` set to `TRUE` so both tracks have content out of the box.
+`schema.sql` seeds the five CSE subjects plus a **General Knowledge** demo bank (both tracks). Analytical is Professional-only; Clerical is Subprofessional-only.
 
 ## Import
 

@@ -37,7 +37,7 @@ Resume with existing answers skips the intro and continues the existing deadline
 
 ## Sampling
 
-For each subject with ≥ 1 question, sample up to `questions_per_subject` IDs (or all if fewer). Prefer a difficulty mix (round-robin EASY / MEDIUM / HARD, fill remainder randomly). Subjects with zero questions are omitted (not assessed). Persist as `attempt_questions (attempt_id, question_id, sort_order)`.
+For each subject with ≥ 1 question, sample up to `questions_per_subject` IDs (or all if fewer), walking subjects in **CSE subtest order** (`CseSubjectOrder`: Verbal → Numerical → Analytical/Clerical → General Information → other). Prefer a difficulty mix (round-robin EASY / MEDIUM / HARD, fill remainder randomly). Subjects with zero questions are omitted (not assessed). Persist as `attempt_questions (attempt_id, question_id, sort_order)` so the attempt is already itemized by category.
 
 ## Answer / submit
 

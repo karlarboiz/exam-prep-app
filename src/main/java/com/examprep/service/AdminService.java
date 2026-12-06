@@ -6,6 +6,7 @@ import com.examprep.dao.SubjectDao;
 import com.examprep.model.Exam;
 import com.examprep.model.Question;
 import com.examprep.model.Subject;
+import com.examprep.util.CseSubjectOrder;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -45,7 +46,9 @@ public class AdminService {
     }
 
     public List<Question> getAllQuestions() throws SQLException {
-        return questionDao.findAll();
+        List<Question> questions = questionDao.findAll();
+        CseSubjectOrder.sortQuestions(questions);
+        return questions;
     }
 
     public List<Question> getQuestionsBySubject(Long subjectId) throws SQLException {
@@ -53,11 +56,17 @@ public class AdminService {
     }
 
     public List<Question> getQuestions(Long subjectId, String batchFilter) throws SQLException {
+        List<Question> questions;
         if (QuestionImportService.UNLABELED_FILTER.equals(batchFilter)) {
-            return questionDao.findFiltered(subjectId, null, true);
+            questions = questionDao.findFiltered(subjectId, null, true);
+        } else {
+            String batchLabel = (batchFilter == null || batchFilter.isBlank()) ? null : batchFilter;
+            questions = questionDao.findFiltered(subjectId, batchLabel, false);
         }
-        String batchLabel = (batchFilter == null || batchFilter.isBlank()) ? null : batchFilter;
-        return questionDao.findFiltered(subjectId, batchLabel, false);
+        if (subjectId == null) {
+            CseSubjectOrder.sortQuestions(questions);
+        }
+        return questions;
     }
 
     public List<String> getBatchLabels() throws SQLException {
@@ -149,7 +158,7 @@ public class AdminService {
             return examDao.findById(created.getId()).orElse(created);
         }
         if (questionIds != null && !questionIds.isEmpty()) {
-            examDao.setExamQuestions(created.getId(), questionIds);
+            examDao.setExamQuestions(created.getId(), groupExamQuestionIds(questionIds));
         }
         return examDao.findById(created.getId()).orElse(created);
     }
@@ -171,8 +180,20 @@ public class AdminService {
         }
         examDao.update(exam);
         if (questionIds != null) {
-            examDao.setExamQuestions(exam.getId(), questionIds);
+            examDao.setExamQuestions(exam.getId(), groupExamQuestionIds(questionIds));
         }
+    }
+
+    /**
+     * Practice exams store questions in CSE subtest blocks (Verbal → Numerical → …)
+     * so examinees see an itemized category order like the real exam.
+     */
+    private List<Long> groupExamQuestionIds(List<Long> questionIds) throws SQLException {
+        List<Long> unique = uniqueIds(questionIds);
+        if (unique.isEmpty()) {
+            return List.of();
+        }
+        return CseSubjectOrder.groupQuestionIds(unique, questionDao.findByIds(unique));
     }
 
     public void deleteExam(Long id) throws SQLException {
