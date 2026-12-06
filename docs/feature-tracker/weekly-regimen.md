@@ -25,3 +25,4 @@ Depends on diagnostic bands (`diagnostic_subject_scores`) and existing practice 
 | Carry-forward if they miss a week | Done | `MISSED` when clock rolls with no official submit; last plan kept; next form unlocks |
 | Follow-up email when a week or checkpoint is missed | Done | `regimen_follow_ups`: due email after `weekly.followup.after.days`, missed email when the exam or checkpoint requirement ends unfinished. Dashboard hint plus `FollowUpMailJob`. Skipped after grant expiry |
 | Tests for week lock, sampling, and review | Done | `WeekClockTest`, `QuestionSamplerTest`, `WeeklyRegimenServiceTest` |
+| Unified required-exam notice strip on dashboard | Pending | Spec in [required-exam-notifications](required-exam-notifications.md); reuse existing follow-up kinds |

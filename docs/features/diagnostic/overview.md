@@ -19,3 +19,5 @@
 Admins create/activate a diagnostic exam (`is_diagnostic = true`) with `questions_per_subject` and duration. At most one **active** diagnostic exam is allowed. Practice exams exclude diagnostics from `ExamDao.findActive()`.
 
 See [flow](flow.md) and [rubric](rubric.md).
+
+**Related (Pending):** away-from-app / stacked notices for an incomplete diagnostic are specified under [required exam notifications](../required-exam-notifications/overview.md) — the hard gate itself stays as documented here.

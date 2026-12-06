@@ -19,3 +19,5 @@
 - A follow-up email goes out when the weekly exam is still open after `weekly.followup.after.days`, and again if that exam is missed. The mid-week checkpoint gets the same pair when the bank can support it. Grant expiry or revoke skips the email. A dashboard visit sends immediately; `FollowUpMailJob` sweeps students who stay away.
 
 See [flow](flow.md). Tracker: [weekly-regimen](../../feature-tracker/weekly-regimen.md).
+
+**Related (Pending):** a shared in-app list that also covers diagnostic (and keeps weekly/checkpoint follow-ups) is specified under [required exam notifications](../required-exam-notifications/overview.md). Existing due/missed email kinds stay the source of truth for week-scoped mail.
